@@ -1,50 +1,38 @@
 # ElizaOS v2 Architecture Reference
 
-Branch: **`develop`** (default branch — v2 alpha lives here, NOT `v2-develop` which is stale v1).
-Root version: **`2.0.0-alpha.176`** in `develop/package.json`; latest published tag **`v2.0.0-alpha.442`** (2026-04-27).
-Verified against the live repo: 2026-04-28. Node 23+, Bun 1.3.4+.
+Latest stable tag: **`v2.0.5`** (2026-11-11, `name: eliza`); `develop` branch is now **vibestack v0.1.0** (formal-verification rebuild).
+Verified against the live repo: 2026-11-30. v2.0.5: Node 24.15.0, Bun 1.4.2. develop/vibestack: Node >=26, pnpm@10.24.0.
 
 ## Package Layout (verified)
 
-The monorepo is **polyglot** (TypeScript + Python + Rust) with first-party plugins inside the repo at top-level `plugins/`. Plugins are no longer in a separate org — the old `elizaos-plugins/` organization claim is obsolete.
+The monorepo is **TypeScript-only** in v2.0.5 (Python and Rust SDKs removed). First-party plugins live inside the repo at top-level `plugins/`. Plugins are no longer in a separate org — the old `elizaos-plugins/` organization claim is obsolete.
 
-### Monorepo Packages (`packages/` — 21 entries on `develop`)
+### Monorepo Packages (`packages/` — v2.0.5 release, significantly expanded from prior 21-pkg layout)
 
 | Package dir | Purpose |
 |---------|---------|
-| `agent/` | Agent runtime composition layer (wires runtime + plugins) |
-| `app/` | Tauri desktop wrapper |
-| `app-core/` | Shared application logic |
-| `benchmarks/` | Performance benchmarks |
-| `docs/` | Mintlify docs source (docs.elizaos.ai) |
-| `elizaos/` | CLI (publishes to npm as `@elizaos/cli`) |
-| `examples/` | Example agent projects |
-| `homepage/` | elizaos.ai marketing site |
-| `interop/` | Cross-language plugin interoperability |
-| `native-plugins/` | Built-in core plugins (sql, bootstrap, etc.) |
-| `prompts/` | Standalone prompt templates |
-| `python/` | **Python runtime + SDK** — `pyproject.toml`, uv-managed, full `elizaos` package |
-| `rust/` | **Rust runtime + SDK** — `Cargo.toml`, builds native + WASM (`build-wasm.sh`, `pkg-node/`) |
-| `scenario-runner/` | Scenario testing harness |
-| `scenario-schema/` | Scenario format schema |
-| `schemas/` | **Protobuf schemas** — `buf.yaml` + `eliza/v1/*.proto` (cross-language wire format) |
-| `shared/` | Cross-package utilities |
-| `skills/` | Reusable agent skill library |
-| `templates/` | Project templates for `elizaos create` |
-| `typescript/` | Core TypeScript SDK (publishes as `@elizaos/core`) |
-| `ui/` | React web dashboard |
+| `core/` | `@elizaos/core`: AgentRuntime, canonical types, auth, memory, plugin contracts |
+| `agent/` | `@elizaos/agent`: standalone agent + HTTP backend |
+| `app/` | `@elizaos/app`: shared app hosting, API, platform orchestration for Eliza web/desktop/mobile |
+| `ui/` | `@elizaos/ui`: shared React UI used by app surfaces |
+| `os/` | Bootable Linux + AOSP distributions, installers, release manifests, OS toolchains |
+| `cloud/` | Eliza Cloud services (api, sdk, infra, routing, services, shared, test-mocks, e2e, …) |
+| `benchmarks/` | Performance benchmark framework, harnesses, suites (Python-based orchestrator) |
+| `scripts/` | Repository-wide checks, test orchestration, and release tools |
 
-### Top-level `plugins/` directory (39 entries on `develop`)
+> **Note:** The old 21-package layout (agent, app, app-core, benchmarks, docs, elizaos, examples, homepage, interop, native-plugins, prompts, python, rust, scenario-runner, scenario-schema, schemas, shared, skills, templates, typescript, ui) has been superseded. `python/`, `rust/`, `schemas/` (protobuf), `interop/`, and `scenario-*` packages are no longer part of the v2.0.5 monorepo. The structure now reflects deep subsystems under `cloud/`, `os/`, `app/`, and `benchmarks/`.
 
-First-party plugins live inside the monorepo, not a separate org. Includes platform integrations (Discord, Telegram, Twitter, Farcaster), LLM providers (OpenAI, Anthropic, Ollama, OpenRouter, Google), chains (Solana, EVM), knowledge/RAG, MCP, and more.
+### Top-level `plugins/` directory (v2.0.5 — count unverified, structure active)
+
+First-party plugins live inside the monorepo, not a separate org. Includes model providers, connectors, domain features, app views, and device bridges. Known plugins include: Discord, Telegram, Slack, OpenAI, Anthropic, local-inference (Eliza-1), Solana/EVM wallet, knowledge/RAG, MCP, browser, computer-use, and more.
 
 ### `v2.0.0` Branch (separate experimental — different layout)
 
 For reference, the `v2.0.0` branch (not `develop`) has a different package set: `@schemas/`, `computeruse/`, `daemon/`, `elizaos/`, `interop/`, `milaidy/`, `mldy/`, `prompts/`, `psyop/`, `python/`, `rust/`, `samantha/`, `skills/`, `sweagent/`, `tui/`, `typescript/`. Adds computer-use, SWE-Agent integration, terminal UI, and a handful of named character/agent packages. Most users should track `develop`, not `v2.0.0`.
 
-### `main` Branch (legacy v1.4.4)
+### `main` Branch (now vibestack v0.1.0 — not legacy v1)
 
-TypeScript-only, frozen. 17 packages: `api-client, app, cli, client, config, core, elizaos, plugin-bootstrap, plugin-dummy-services, plugin-quick-starter, plugin-sql, plugin-starter, project-starter, project-tee-starter, server, service-interfaces, test-utils`. Use only if you need a frozen v1 baseline.
+The `main` branch is now also at vibestack v0.1.0, same as `develop`. The legacy v1.4.4 freeze is no longer on `main` — it was replaced. If you need a frozen v1 baseline, use a specific v1.x tag (e.g., `v1.4.4`). Do NOT use `main` expecting v1.
 
 ## Type System
 
@@ -416,5 +404,5 @@ Drizzle ORM with PGLite (default), PostgreSQL, or Neon adapters.
 | Task system | Not present | `TaskWorker` + persistent task queue |
 | Run tracking | Not present | `createRunId()` / `startRun()` / `endRun()` |
 | Settings encryption | Not present | AES-256-CBC for secrets |
-| First-party plugins | In `packages/plugin-*` | Top-level `plugins/` directory (39 plugins on `develop`) |
-| Runtime languages | TypeScript only | TypeScript + Python + Rust (shared protobuf wire format) |
+| First-party plugins | In `packages/plugin-*` | Top-level `plugins/` directory (count unverified; 39 was prior documented count) |
+| Runtime languages | TypeScript only | TypeScript only in v2.0.5 (Python/Rust SDKs removed); develop/vibestack adds formal-verification tooling |

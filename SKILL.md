@@ -9,11 +9,12 @@ description: >
   background tasks, event systems, model providers (OpenAI, Anthropic, Ollama, OpenRouter), or
   any code using @elizaos/core, @elizaos/cli, @elizaos/plugin-*, or the elizaos GitHub repos.
   Also use when discussing AI agent architecture, multi-agent orchestration, or the elizaos ecosystem.
-  Covers the v2 alpha (default `develop` branch — currently `2.0.0-alpha.176` in package.json,
-  latest tag `v2.0.0-alpha.442` as of 2026-04-27) with TypeScript / Python / Rust runtimes, protobuf
-  schemas, cross-language interop, capability tiers (Basic/Extended/Autonomy), ServiceBuilder API,
-  x402 payments, and Dexter SDK integration. Legacy v1 (1.4.4) lives on the `main` branch.
-  Last verified against the live repo: 2026-04-28.
+  Covers the latest stable release `v2.0.5` (2026-11-11, bun@1.4.2, Node 24.15.0) and the
+  `develop` branch (now "vibestack" v0.1.0, pnpm@10.24.0, Node >=26). The monorepo has expanded
+  with packages/cloud, packages/os (Linux/AOSP), packages/app, and packages/benchmarks subsystems.
+  Python and Rust SDKs are no longer part of the v2.0.5 release. ServiceBuilder API, x402 payments,
+  and Dexter SDK integration remain. The `main` branch is now also at v0.1.0 (not legacy v1).
+  Last verified against the live repo: 2026-11-30.
 ---
 
 # ElizaOS Expert Skill
@@ -51,54 +52,47 @@ Message In → Store in Memory → Compose State (all Providers) → shouldRespo
 
 Two processing modes: **Single-Shot** (one LLM call) and **Multi-Step** (iterative with accumulated context).
 
-### Branches & Versions (verified 2026-04-28)
+### Branches & Versions (verified 2026-11-30)
 
 | Branch | package.json | Status | Notes |
 |--------|---------|--------|---------|
-| `develop` (default) | `2.0.0-alpha.176` | Active alpha — this is the v2 line | 21 packages, 39 plugins, polyglot (TS+Python+Rust) |
-| `main` | `1.4.4` | Legacy v1, frozen | TypeScript-only, 17 packages |
-| `v2-develop` | `1.4.4` | **Stale** — identical to `main`, 3956 commits behind develop | Don't use; migrated into `develop` |
+| `develop` (default) | `0.1.0` (name: "vibestack") | Active next-gen — formal-verification toolchain rebuild | pnpm@10.24.0, Node >=26; plugins moved to packages/plugin-* |
+| `main` | `0.1.0` | Tracks develop structure | No longer legacy v1; both main and develop are vibestack |
+| `v2-develop` | `1.4.4` | **Stale** — identical to old `main`, 3956 commits behind develop | Don't use |
 | `v2.0.0` | `2.0.0-alpha` | Separate experimental branch | Different package set incl. `computeruse/`, `sweagent/`, daemon-style packages |
 
-**Latest published tag:** `v2.0.0-alpha.442` (2026-04-27). New alpha tags ship from `develop` continuously — install via `bun i -g @elizaos/cli@alpha`. There is **no stable v2 release** yet — all v2 work has been alpha for 13+ months.
+**Latest published tag:** `v2.0.5` (2026-11-11, bun@1.4.2, Node 24.15.0). **v2.0.5 is the first stable v2 release** — install via `bun i -g @elizaos/cli` (no `@alpha` needed). The repo now includes packages/cloud, packages/os (Linux/AOSP), packages/app, packages/benchmarks, and first-party plugins under top-level `plugins/`.
 
-**Recommendation:** For new work target the **`develop` branch (v2 alpha)** — it's where all development happens. Only fall back to `main` (1.4.4) if you need a frozen TypeScript-only baseline; upstream development of v1 has stopped.
+**Recommendation:** For new work use the **`v2.0.5` release** — it is the current stable. The `develop` branch is now the "vibestack" formal-verification rebuild and may be significantly different from v2.0.5.
 
-### Monorepo Layout — `develop` branch (verified)
+### Monorepo Layout — `v2.0.5` release tag (verified 2026-11-30)
 
 ```
 packages/
-  agent/              → Agent runtime composition layer
-  app/                → Tauri desktop wrapper
-  app-core/           → Shared app logic
-  benchmarks/         → Perf benchmarks
-  docs/               → Mintlify docs source (docs.elizaos.ai)
-  elizaos/            → CLI (npm: @elizaos/cli)
-  examples/           → Example agents
-  homepage/           → elizaos.ai marketing site
-  interop/            → Cross-language plugin interop layer
-  native-plugins/     → Built-in plugins (sql, bootstrap, etc.)
-  prompts/            → Standalone prompt templates
-  python/             → Python runtime + SDK (pyproject.toml, uv-managed)
-  rust/               → Rust runtime + SDK (Cargo.toml, builds to native + WASM)
-  scenario-runner/    → Scenario testing harness
-  scenario-schema/    → Scenario format schema
-  schemas/            → Protobuf schemas (buf.yaml; eliza/v1/*.proto)
-  shared/             → Cross-package shared utilities
-  skills/             → Reusable agent skill library
-  templates/          → Project templates for `elizaos create`
-  typescript/         → Core TypeScript SDK (npm: @elizaos/core)
-  ui/                 → React web dashboard
+  core/               → @elizaos/core: AgentRuntime, types, memory, plugin contracts
+  agent/              → @elizaos/agent: standalone agent + HTTP backend
+  app/                → @elizaos/app: shared app hosting, API, platform orchestration
+  ui/                 → @elizaos/ui: React web UI
+  os/                 → bootable Linux + AOSP distributions, installers, OS toolchains
+  cloud/              → Eliza Cloud services (api, sdk, infra, routing, services, shared, …)
+  benchmarks/         → Performance benchmarks, harnesses, suites
+  scripts/            → Repository-wide checks, test orchestration, release tools
+  (+ many more packages under these subsystems)
 
-plugins/              → 39 first-party plugins at top level (Discord,
-                        Telegram, Twitter, Solana, EVM, OpenAI, Anthropic,
-                        Ollama, OpenRouter, Google, knowledge, MCP, etc.)
+plugins/              → first-party plugins (model providers, connectors, domain plugins,
+                        app plugins, device bridges — count unverified, structure active)
+                        e.g. Discord, Telegram, Slack, OpenAI, Anthropic, local-inference,
+                        Solana/EVM wallet, knowledge, MCP, browser, computer-use, etc.
 ```
 
-**Key facts to internalize:**
-- **Python and Rust SDKs are real and shipping** on `develop` — `packages/python/elizaos/` (pyproject + uv lock) and `packages/rust/src/` (Cargo + WASM build via `build-wasm.sh`).
-- Plugins are **inside** the monorepo at top-level `plugins/`, not in a separate `elizaos-plugins` org. The old separate-org claim is obsolete.
-- Capability tiers (Basic/Extended/Autonomy) are mirrored across all 3 SDKs — `AutonomyService` exists in TS, Python, and Rust (verified via `ENABLE_AUTONOMY` symbol search).
+**Key facts (v2.0.5):**
+- **Python and Rust SDKs are NOT in v2.0.5** — they existed on the old `develop` branch but are absent from the v2.0.5 release. The monorepo is now TypeScript + native OS code only.
+- Plugins are **inside** the monorepo at top-level `plugins/`, not in a separate `elizaos-plugins` org.
+- The repo now includes `packages/os` for Linux/AOSP distros — `elizaOS` can run as a full operating system.
+- Local inference (Eliza-1) is now first-party via `plugins/plugin-local-inference`.
+
+**develop branch (`vibestack` v0.1.0 — experimental, not for production):**
+All plugins have been moved to `packages/plugin-*` (68+ plugin packages in `specOwners`). This is a formal-verification rebuild using vibelang/Dafny/Quint toolchain — significantly different from v2.0.5.
 
 ### `v2.0.0` Branch (Separate Experimental)
 
@@ -120,7 +114,7 @@ For full v2 details, read **[v2 Architecture](references/v2-architecture.md)**.
 ## Quick Start
 
 ```bash
-bun install -g @elizaos/cli@alpha   # @alpha = v2 develop line; omit for legacy v1.4.4
+bun install -g @elizaos/cli          # v2.0.5 stable; use @alpha for pre-release alpha builds
 elizaos create my-agent              # Scaffold project
 elizaos env edit-local               # Set API keys
 elizaos start                        # Run (web UI at localhost:3000)
@@ -540,8 +534,8 @@ CTX_KNOWLEDGE_ENABLED=true
 - **Service `config` property**: Do NOT use `config` as a property name in Service subclasses — conflicts with `Service.config?: Metadata` base type. Rename to `paymentConfig`, `serviceConfig`, etc.
 - **Plugin `services` field**: Pass the **class** (`[MyService]`), NOT an instance (`[new MyService()]`).
 - **Handler `state` is optional**: Type is `State | undefined`. Always use `state?.data?.actionResults` with optional chaining.
-- **Alpha churn**: `develop` ships a new alpha tag almost daily (alpha.176 → alpha.442 over the last few weeks). Pin a specific alpha version in `package.json` rather than tracking `@alpha` in production.
-- **`v2-develop` is dead**: It's identical to `main` (v1.4.4). All v2 work is on `develop` — don't get fooled by the branch name.
+- **v2.0.5 is stable**: `v2.0.5` (2026-11-11) is the first stable v2 release. Use `@elizaos/cli@latest` / `@elizaos/core@latest` for production. `@alpha` now tracks the experimental vibestack rebuild on `develop`.
+- **`v2-develop` is dead**: It's identical to old `main` (v1.4.4). All v2 work is in the `v2.0.5` tag and beyond — don't get fooled by the branch name. Neither `main` nor `develop` currently tracks legacy v1.
 - **`runtime.getSetting()` returns `string | boolean | number | null`**: Cast with `String(val)` or null-check before use.
 - **Logger is Pino-style**: `runtime.logger.info(obj, message)` — object first, string second. Or just `runtime.logger.info(message)`.
 - **Provider `get()` returns `ProviderResult`**: Return `{ text: '...' }`, NOT a plain string.

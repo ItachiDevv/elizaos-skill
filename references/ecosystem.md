@@ -1,12 +1,12 @@
 # ElizaOS Ecosystem & GitHub Organization Reference
 
-Organization: https://github.com/elizaOS (64 repositories — verified 2026-04-28)
+Organization: https://github.com/elizaOS (repo count unverified — verified 2026-11-30; prior count was 64 as of 2026-04-28)
 
 ## Core Framework
 
 | Repository | Stars | Description |
 |-----------|-------|-------------|
-| **eliza** | 18.3k | Main monorepo — polyglot v2 alpha (`develop` branch, `2.0.0-alpha.176+`). Packages: `agent, app, app-core, elizaos, interop, native-plugins, prompts, python, rust, schemas, shared, skills, templates, typescript, ui` plus 39 first-party plugins under top-level `plugins/`. MIT licensed. |
+| **eliza** | ~19.9k | Main monorepo — v2.0.5 stable (2026-11-11, bun@1.4.2, Node 24.15.0). Packages: `core, agent, app, ui, os, cloud, benchmarks, scripts` plus first-party plugins under top-level `plugins/`. Python/Rust SDKs removed in v2.0.5. `develop` branch is "vibestack" formal-verification rebuild (v0.1.0). MIT licensed. |
 | **docs** | 4 | Official documentation source (MDX/Mintlify). Hosted at docs.elizaos.ai |
 | **roadmap** | 15 | Project roadmap and planning |
 
